@@ -36,4 +36,4 @@ cp .env.example .env        # set DB_PASSWORD, ADMIN_USERNAME, ADMIN_PASSWORD
 docker compose up -d --build
 ```
 
-The dashboard account comes from `ADMIN_USERNAME` / `ADMIN_PASSWORD`. Change `ADMIN_PASSWORD` and run `docker compose up -d` to reset the password, which also signs out that admin's sessions. The host nginx site is in `deploy/nginx/crystal.conf`.
+The dashboard account comes from `ADMIN_USERNAME` / `ADMIN_PASSWORD`. Change `ADMIN_PASSWORD` and run `docker compose up -d` to reset the password, which also signs out that admin's sessions. The host nginx site and server steps are in [deploy/README.md](deploy/README.md).
