@@ -1,0 +1,60 @@
+name: crystal
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-crystal_app}
+      POSTGRES_USER: ${DB_USER:-crystal_store_admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      # PostgreSQL 18 images keep their data under /var/lib/postgresql.
+      - crystal_db:/var/lib/postgresql
+    networks: [crystal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: crystal-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-crystal_app}
+      DB_USER: ${DB_USER:-crystal_store_admin}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      SECURE_COOKIES: ${SECURE_COOKIES:-true}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-crystal_admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    networks: [crystal]
+
+  frontend:
+    build:
+      context: ./frontend
+    image: crystal-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    # Only the host's nginx can reach the app; nothing is exposed publicly.
+    ports:
+      - "127.0.0.1:${CRYSTAL_PORT:-8090}:80"
+    networks: [crystal]
+
+networks:
+  crystal:
+    name: crystal_net
+
+volumes:
+  crystal_db:
+    name: crystal_db

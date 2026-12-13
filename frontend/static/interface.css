@@ -1,0 +1,41 @@
+.multiline { white-space: pre-line; }
+.liveMap { display: flex; min-height: 323px; padding: 0; }
+.liveMap iframe { width: 100%; min-height: inherit; border: 0; background: var(--soft); }
+.heroCopy { animation: rise-in .58s ease-out both; }
+.heroArt img { animation: settle-in .75s .1s ease-out both; }
+.btn, .dept { transition: background-color .18s, border-color .18s, box-shadow .18s; }
+.dept:hover { box-shadow: 0 8px 22px #0b1a3d0d; }
+.faqLayout details[open] > p { animation: rise-in .22s ease-out both; }
+dialog[open] { animation: rise-in .22s ease-out both; }
+.reveal-in { animation: rise-in .46s ease-out both; }
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes settle-in {
+  from { opacity: 0; transform: translateY(8px) scale(.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.loginBox { width: min(calc(100% - 28px), 420px); margin: 46px auto; }
+.loginBox .dashTitle { margin-block: 8px 20px; }
+.loginBox .fields .btn { justify-self: start; }
+.editorList { display: grid; gap: 8px; }
+.editorList > .card { margin: 0; }
+.requiredNotice { color: var(--muted); font-size: 14px; padding: 8px 0; }
+.editorList .fields { grid-template-columns: minmax(0,1fr); }
+.admin .actions .iconbtn { min-width: 44px; }
+.mapPreview > iframe { min-height: 220px; width: 100%; border: 0; }
+.statusRow { min-height: 25px; }
+.inputInline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.inputInline input[type=checkbox] { width: 20px; min-height: 20px; }
+.editorList .multiline { overflow-wrap: anywhere; }
+@media(max-width:700px) {
+  .liveMap, .liveMap iframe { min-height: 230px; }
+  .loginBox { margin-block: 25px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .heroCopy, .heroArt img, .faqLayout details[open] > p, dialog[open], .reveal-in {
+    animation: none;
+  }
+  .btn, .dept { transition: none; }
+}

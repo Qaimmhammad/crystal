@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}كرستال ستور{% endblock %}</title>
+  {% block meta %}{% endblock %}
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/interface.css">
+</head>
+<body>
+  {% include "icons.html" %}
+  <a href="#content" class="skip btn">انتقل إلى المحتوى</a>
+  {% block body %}{% endblock %}
+  <dialog id="dialog" aria-labelledby="dialogTitle">
+    <div class="dialogTop">
+      <h2 id="dialogTitle"></h2>
+      <form method="dialog"><button class="btn out iconbtn" aria-label="إغلاق">×</button></form>
+    </div>
+    <div id="dialogBody"></div>
+  </dialog>
+  {% block script %}{% endblock %}
+</body>
+</html>

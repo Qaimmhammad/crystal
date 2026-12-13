@@ -1,0 +1,10 @@
+.git
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/*.pyc
+backend/.env
+backend/LOCAL-ADMIN.txt
+backend/tests
+.env
+*.zip

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#{{ name }}"/></svg>
+{%- endmacro %}
+{% macro hour_label(hours) -%}
+  {% if hours.opens_at is none %}مغلق{% else %}<bdi>{{ hours.opens_at.strftime('%H:%M') }} – {% if hours.closes_at.strftime('%H:%M') == '00:00' %}منتصف الليل{% else %}{{ hours.closes_at.strftime('%H:%M') }}{% endif %}</bdi>{% endif %}
+{%- endmacro %}
+
+{% block meta %}<meta name="description" content="متجر كرستال للهواتف والإكسسوارات والصيانة في الحلة، شارع ٤٠. تواصل ويّا أقسامنا أو تصفّح منتجاتنا على سوق جني.">{% endblock %}
+
+{% block body %}
+<header class="head">
+  <div class="wrap headrow">
+    <a class="logo" href="/" aria-label="كرستال ستور"><img src="/static/logo.svg" alt="متجر كرستال"></a>
+    <nav class="nav" id="publicNav" aria-label="أقسام الصفحة">
+      <a href="#departments">الأقسام</a><a href="#warranty">الضمان</a><a href="#faq">الأسئلة الشائعة</a><a href="#location">الموقع والدوام</a>
+    </nav>
+    <div class="headActions">
+      <button class="btn out iconbtn menuBtn" aria-expanded="false" aria-controls="publicNav" aria-label="القائمة">{{ icon('menu') }}</button>
+      <a class="btn out" href="{{ site.gini_url }}" data-gini target="_blank" rel="noopener">متجرنا على جني {{ icon('external') }}</a>
+    </div>
+  </div>
+</header>
+<main id="content">
+  <div class="wrap">
+    <section class="hero">
+      <div class="heroCopy">
+        <div class="eyebrow">هواتف وإكسسوارات في الحلة</div>
+        <h1>متجر كرستال</h1>
+        <p>تسوّق من كرستال على سوق جني، أو تواصل مباشرة ويّا القسم اللي تحتاجه.</p>
+        <div class="actions">
+          <a class="btn gold" href="{{ site.gini_url }}" data-gini target="_blank" rel="noopener">تصفّح متجرنا على جني {{ icon('external') }}</a>
+          <a class="btn ghost" href="#departments">تواصل ويّا أقسامنا</a>
+        </div>
+        <a class="heroMeta" href="#location">{{ icon('pin') }}الحلة، شارع ٤٠</a>
+      </div>
+      <div class="heroArt"><img src="/static/hero.webp" width="706" height="900" alt="" fetchpriority="high"><small aria-hidden="true">CRYSTAL STORE</small></div>
+    </section>
+    <section class="brands" id="brands">
+      <h2>ماركات متوفرة عندنا</h2>
+      <div class="brandwindow">
+        <div class="brandTrack">
+          {% for duplicate in (false, true) %}
+          <div{% if duplicate %} aria-hidden="true"{% endif %}>
+            {% for slug, label in brands %}
+            <img class="brandLogo brandLogo--{{ slug }}" src="/static/brand-{{ slug }}.svg" alt="{{ '' if duplicate else label }}" draggable="false">
+            {% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <button class="btn out iconbtn" data-action="pause" aria-label="إيقاف حركة الماركات" aria-pressed="false">{{ icon('pause') }}</button>
+    </section>
+    <section id="departments" class="sect">
+      <div class="sectionhead"><div><h2 tabindex="-1">أقسام كرستال</h2><p>اختار القسم المناسب واتصل أو راسل الفريق مباشرة.</p></div></div>
+      <div class="departments" id="deptList">
+        {% for department in departments %}
+        <article class="dept" data-department="{{ department.id }}">
+          <div class="deptTop"><div class="badgeIcon">{{ icon(department_icons.get(department.name, 'phone')) }}</div><div><h3>{{ department.name }}</h3><bdi dir="ltr">{{ department.call_number }}</bdi></div></div>
+          {% if department.description %}<p class="multiline">{{ department.description }}</p>{% endif %}
+          <div class="deptActions">
+            <a class="btn" data-contact="call_click" href="tel:+{{ international_digits(department.call_number) }}" aria-label="اتصال بقسم {{ department.name }}">{{ icon('call') }}اتصال</a>
+            <a class="btn out" data-contact="whatsapp_click" href="https://wa.me/{{ international_digits(department.whatsapp_number) }}" target="_blank" rel="noopener" aria-label="واتساب قسم {{ department.name }}">{{ icon('chat') }}واتساب</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    <section class="warranty" id="warranty" data-reveal>
+      <div><h2 tabindex="-1">{{ site.warranty_heading }}</h2><p class="softcopy">تواصل ويّا القسم حتى تتأكد من التغطية وطريقة المراجعة.</p></div>
+      {% if site.warranty_items %}
+      <div id="warrantyList">{% for item in site.warranty_items %}
+        <article><div class="badgeIcon">{{ icon('check') }}</div><div><h3>{{ item.title }}</h3><p class="multiline">{{ item.body }}</p></div></article>
+      {% endfor %}</div>
+      {% endif %}
+    </section>
+    <section class="sect faqLayout" id="faq" data-reveal>
+      <div><h2 tabindex="-1">الأسئلة الشائعة</h2><p class="softcopy">الأجوبة عن أكثر الاستفسارات اللي توصل لكرستال.</p><button class="btn out" data-action="ask">عندك سؤال؟</button></div>
+      <div class="questions" id="faqList">{% for entry in faq %}<details><summary>{{ entry.question }}</summary><p class="multiline">{{ entry.answer }}</p></details>{% endfor %}</div>
+    </section>
+    <section id="location" class="location" data-reveal>
+      <div class="locInfo">
+        <h2 tabindex="-1">الموقع والدوام</h2><p>{{ site.address }}</p>
+        <div id="today">
+          {% if site.open_now is not none %}<span class="pill{% if not site.open_now %} muted{% endif %}">{{ 'مفتوح الآن' if site.open_now else 'مغلق الآن' }}</span>{% endif %}
+          {% if today_hours %} {{ hour_label(today_hours) }}{% elif site.open_now is none %}<p>تواصل ويّانا للتأكد من الدوام.</p>{% endif %}
+        </div>
+        {% if site.weekly_hours %}
+        <details><summary>عرض الجدول الأسبوعي</summary><div id="publicHours">{% for day in site.weekly_hours | sort(attribute='weekday') %}<p>{{ days[day.weekday] }} {{ hour_label(day) }}</p>{% endfor %}</div></details>
+        {% endif %}
+        <div class="actions"><a class="btn" href="{{ directions }}" target="_blank" rel="noopener">افتح الاتجاهات {{ icon('external') }}</a></div>
+      </div>
+      {% if map_src %}<div class="map liveMap"><iframe src="{{ map_src }}" title="موقع متجر كرستال على Google Maps" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>{% endif %}
+    </section>
+  </div>
+</main>
+<footer class="end">
+  <div class="wrap">
+    <div class="footerGrid">
+      <div><img class="footLogo" alt="متجر كرستال" src="/static/logo-footer.svg"><p>هواتف وإكسسوارات وصيانة في الحلة.</p></div>
+      <div>
+        {% if social %}<div class="socials">{% for account in social %}<a href="{{ account.url }}" target="_blank" rel="noopener" aria-label="{{ account.custom_platform or platform_names.get(account.platform) }}، {{ account.label }}">{{ account.label }}</a>{% endfor %}</div>{% endif %}
+        <button class="btn ghost" data-action="feedback">شكوى أو اقتراح</button>
+      </div>
+    </div>
+    <div class="footerLast"><span>© متجر كرستال</span></div>
+  </div>
+</footer>
+<template id="question-form">
+  <form class="fields">
+    <label>سؤالك<textarea name="question" maxlength="1000" required></textarea></label>
+    <button class="btn" type="submit">إرسال</button><p class="message" role="status"></p>
+  </form>
+</template>
+<template id="feedback-form">
+  <form class="fields">
+    <label>نوع الرسالة<select name="kind"><option value="suggestion">اقتراح</option><option value="complaint">شكوى</option></select></label>
+    <label>الرسالة<textarea name="message" maxlength="4000" required></textarea></label>
+    <div class="two"><label>الاسم (اختياري)<input name="name" maxlength="120" autocomplete="name"></label><label>رقم التواصل (اختياري)<input name="contact_number" type="tel" dir="ltr" maxlength="32" autocomplete="tel"></label></div>
+    <button class="btn" type="submit">إرسال</button><p class="message" role="status"></p>
+  </form>
+</template>
+{% endblock %}
+{% block script %}<script type="module" src="/static/public.js"></script>{% endblock %}

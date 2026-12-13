@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}لوحة إدارة كرستال{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block body %}
+<div class="admin">
+  <header class="adminTop">
+    <div class="actions">
+      <button class="btn out iconbtn adminNavToggle" aria-controls="sidebar" aria-expanded="false" aria-label="قائمة الإدارة" hidden><svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#menu"/></svg></button>
+      <a class="logo" href="/"><img src="/static/logo.svg" alt="متجر كرستال"></a>
+    </div>
+    <strong class="adminTitleText">لوحة الإدارة</strong>
+    <div class="actions"><a class="btn out" href="/">عرض الموقع</a><button id="logout" class="btn out" hidden>خروج</button></div>
+  </header>
+  <main class="card loginBox" id="loginPanel">
+    <div class="dashTitle"><h1>تسجيل الدخول</h1></div>
+    <form class="fields" id="loginForm">
+      <label>اسم المستخدم<input name="username" dir="ltr" autocomplete="username" maxlength="64" required></label>
+      <label>كلمة المرور<input name="password" dir="ltr" type="password" autocomplete="current-password" maxlength="256" required></label>
+      <button type="submit" class="btn">دخول</button><p class="message" role="status"></p>
+    </form>
+  </main>
+  <div class="adminShell" id="adminShell" hidden>
+    <aside class="sidebar" id="sidebar"><nav aria-label="تنقّل الإدارة">
+      <button class="btn" data-tab="analytics">الإحصائيات</button><button class="btn" data-tab="settings">بيانات الموقع</button>
+      <button class="btn" data-tab="questions">الأسئلة والأجوبة</button><button class="btn" data-tab="feedback">الشكاوى والاقتراحات</button>
+    </nav></aside>
+    <main id="content" class="dash"><p class="message statusRow" id="adminStatus" role="status"></p><div id="dash"></div></main>
+  </div>
+</div>
+{% endblock %}
+{% block script %}<script type="module" src="/static/admin.js"></script>{% endblock %}
