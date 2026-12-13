@@ -28,7 +28,7 @@ Development dashboard credentials are in `backend/LOCAL-ADMIN.txt`. Database cre
 
 ## Run with Docker (server)
 
-Three services: `db` (PostgreSQL 18), `backend` (FastAPI, runs migrations and creates the dashboard admin on start) and `frontend` (nginx: serves `/static`, forwards the rest to the backend). Only `frontend` gets a port, bound to `127.0.0.1:${CRYSTAL_PORT}` for the host's nginx.
+Three services: `db` (PostgreSQL 18), `backend` (FastAPI, runs migrations and creates the dashboard admin on start) and `crystal-web` (nginx: serves `/static`, forwards the rest to the backend). The public domain is served by eatro's nginx container over the shared `crystal_edge` network; `crystal-web` also listens on `127.0.0.1:${CRYSTAL_PORT}` for local checks.
 
 ```sh
 cd /var/www/crystal

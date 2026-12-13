@@ -38,7 +38,9 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     networks: [crystal]
 
-  frontend:
+  # Named crystal-web (not "frontend") because eatro's nginx shares the
+  # crystal_edge network with it, and eatro has its own "frontend" service.
+  crystal-web:
     build:
       context: ./frontend
     image: crystal-frontend
@@ -46,14 +48,20 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-    # Only the host's nginx can reach the app; nothing is exposed publicly.
+    # Local-only port for checks (curl / SSH tunnel); nothing is public here.
     ports:
       - "127.0.0.1:${CRYSTAL_PORT:-8090}:80"
-    networks: [crystal]
+    networks: [crystal, edge]
 
 networks:
   crystal:
     name: crystal_net
+  # Shared with eatro's nginx container, which serves crystalstoreiq.com.
+  # Created once by hand (docker network create crystal_edge) so neither
+  # app's "docker compose down" can remove it from under the other.
+  edge:
+    name: crystal_edge
+    external: true
 
 volumes:
   crystal_db:

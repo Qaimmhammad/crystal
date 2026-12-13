@@ -1,31 +1,42 @@
 # Deploying Crystal
 
-Crystal lives in `/var/www/crystal`, next to eatro in `/var/www/tresto`. They share only the host's nginx. Crystal has its own `server_name`, certificate, log files and local port (8090), plus its own Docker containers, network and volume.
+Crystal lives in `/var/www/crystal`. Eatro (`/var/www/tresto`) runs its own nginx container, `tresto-nginx-1`, which owns ports 80 and 443. That container also serves `crystalstoreiq.com`, using a separate site file. Eatro's `docker-compose.yml` and nginx template are not edited. One added file, `/var/www/tresto/docker-compose.override.yml`, mounts crystal's site file and joins the shared `crystal_edge` network.
 
-The nginx site is kept in this repo: `/etc/nginx/sites-enabled/crystal.conf` is a symlink to `deploy/nginx/crystal.conf`. After a push, `deploy/deploy.sh` pulls the change and reloads nginx, so the server config is never edited by hand.
+Crystal keeps its own containers, database, certificate and logs. If crystal is stopped, eatro keeps working.
 
-## One-time setup
+## One-time setup (as root)
 
 ```sh
-sudo git clone <repo-url> /var/www/crystal
-sudo chown -R "$USER": /var/www/crystal
-cd /var/www/crystal
-cp .env.example .env && nano .env          # DB_PASSWORD, ADMIN_USERNAME, ADMIN_PASSWORD
-docker compose up -d --build
-curl -I http://127.0.0.1:8090/              # expect HTTP 200
+# 1. Crystal containers on the shared network
+cd /var/www/crystal && git pull
+docker network create crystal_edge
+docker compose up -d --remove-orphans
 
-# Certificate first: nginx refuses a site whose certificate files do not exist yet.
-# "certonly" leaves every nginx file as it is.
-sudo mkdir -p /var/www/certbot
-sudo certbot certonly --nginx -d crystal.example.com -d www.crystal.example.com
+# 2. Starter site file (HTTP only, for the certificate) + eatro override
+mkdir -p /etc/nginx-crystal /var/www/certbot
+cp deploy/nginx/crystal-bootstrap.conf /etc/nginx-crystal/crystal.conf
+cp deploy/tresto/docker-compose.override.yml /var/www/tresto/
 
-sudo ln -s /var/www/crystal/deploy/nginx/crystal.conf /etc/nginx/sites-enabled/crystal.conf
-sudo nginx -t && sudo systemctl reload nginx
-sudo certbot renew --dry-run               # confirm renewal works
+# 3. Recreate eatro's nginx only (a few seconds' blip), then check eatro.org
+cd /var/www/tresto
+docker compose config | grep -n crystal      # expect the 2 mounts + crystal_edge
+docker compose up -d --no-deps nginx
+
+# 4. Certificate (renewals reload nginx automatically)
+certbot certonly --webroot -w /var/www/certbot \
+  -d crystalstoreiq.com -d www.crystalstoreiq.com \
+  --deploy-hook "docker exec tresto-nginx-1 nginx -s reload"
+
+# 5. Switch to the full HTTPS site file
+sh /var/www/crystal/deploy/deploy.sh
 ```
+
+Then set `SECURE_COOKIES=true` in `/var/www/crystal/.env` and run `docker compose up -d` in `/var/www/crystal`.
 
 ## Every update
 
 ```sh
 sh /var/www/crystal/deploy/deploy.sh
 ```
+
+If eatro's own deploy runs `docker compose -f docker-compose.yml ...`, the override is skipped and crystal goes offline after that deploy. Eatro itself is unaffected. Run `docker compose up -d --no-deps nginx` in `/var/www/tresto` to bring crystal back.

@@ -1,0 +1,18 @@
+# Copy to /var/www/tresto/docker-compose.override.yml (next to eatro's
+# docker-compose.yml, which stays unedited). Docker Compose merges it in
+# automatically. It lets eatro's nginx also serve crystalstoreiq.com:
+#   - crystal's site file, added next to eatro's (eatro's file is not changed)
+#   - the folder certbot uses to prove crystal's domain
+#   - the shared crystal_edge network, to reach crystal's web container
+# To undo: delete this file and run "docker compose up -d --no-deps nginx".
+services:
+  nginx:
+    volumes:
+      - /etc/nginx-crystal/crystal.conf:/etc/nginx/conf.d/crystal.conf:ro
+      - /var/www/certbot:/var/www/certbot:ro
+    networks:
+      - crystal_edge
+
+networks:
+  crystal_edge:
+    external: true
